@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f3d2b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bosque">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Bosque — Cronograma de Estudos</title>
+<style>
+@font-face{font-family:'Fraunces';font-weight:500;font-display:swap;src:url(fraunces-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Fraunces';font-weight:600 700;font-display:swap;src:url(fraunces-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-weight:400 500;font-display:swap;src:url(source-sans-3-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-weight:600;font-display:swap;src:url(source-sans-3-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-weight:700;font-display:swap;src:url(source-sans-3-latin-700-normal.woff2) format('woff2')}
+:root{--bg:#eef0e4;--card:#fbfaf3;--ink:#1f2b20;--mut:#5f6b58;--line:#d5d9c4;--mata:#1f3d2b;--folha:#3f6b45;--musgo:#8a9a5b;--casca:#7a5a3a;--sol:#c99a3b;--soft:#e3e8d3;--warn:#9a4a2a}
+@media(prefers-color-scheme:dark){:root{--bg:#101a13;--card:#18251b;--ink:#e6ead9;--mut:#a3ae96;--line:#2e4031;--mata:#0b130d;--folha:#7fae78;--musgo:#9fb06e;--casca:#b8926a;--sol:#d9ae55;--soft:#223326;--warn:#e29272}}
+:root[data-theme=dark]{--bg:#101a13;--card:#18251b;--ink:#e6ead9;--mut:#a3ae96;--line:#2e4031;--mata:#0b130d;--folha:#7fae78;--musgo:#9fb06e;--casca:#b8926a;--sol:#d9ae55;--soft:#223326;--warn:#e29272}
+:root[data-theme=light]{--bg:#eef0e4;--card:#fbfaf3;--ink:#1f2b20;--mut:#5f6b58;--line:#d5d9c4;--mata:#1f3d2b;--folha:#3f6b45;--musgo:#8a9a5b;--casca:#7a5a3a;--sol:#c99a3b;--soft:#e3e8d3;--warn:#9a4a2a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Source Sans 3',system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;margin:0}
+header{background:var(--mata);color:#eef0e0;padding:calc(20px + env(safe-area-inset-top)) 16px 0}
+.wrap{max-width:820px;margin:0 auto}
+header h1{font-size:30px}header .sub{color:#b9c8ac;font-size:14px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:14px 0 6px}.stats b{display:block;font:650 21px Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}.stats span{font-size:13px;color:#b9c8ac}
+#floresta{display:block;width:100%;height:52px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px}
+nav .wrap{display:flex;gap:6px;flex-wrap:wrap}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--folha)}button:disabled{opacity:.4;cursor:default}
+button.on,button.pri{background:var(--folha);border-color:var(--folha);color:var(--card);font-weight:600}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+select,input,textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:100%}
+main{padding:14px 16px 110px}
+.day{margin:0 0 20px}.dh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.dh h3{font-size:18px;margin-right:auto}.dh h3::first-letter{text-transform:uppercase}
+.load{font-size:13px;color:var(--mut)}
+.task{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,var(--musgo));border-radius:4px 12px 12px 4px;padding:10px 12px;margin-bottom:8px}
+.task input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:var(--folha);flex:none;cursor:pointer}
+.tb{flex:1;min-width:0}.tt{font-weight:700;overflow-wrap:anywhere}.meta{font-size:13px;color:var(--mut)}.lei{font-size:13px;color:var(--casca);margin-top:2px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);background:var(--soft);border-radius:99px;padding:0 8px;margin-right:4px}
+.more{flex:none;padding:2px 10px}
+.task.sel{outline:2px solid var(--sol)}.task.done .tt{text-decoration:line-through;color:var(--mut)}
+.note{background:var(--soft);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:15px}.note.warn{border-left:5px solid var(--warn)}
+.empty{color:var(--mut);font-size:14px;padding:4px 0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+#selbar{position:fixed;left:0;right:0;bottom:0;background:var(--mata);color:#eef0e0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:none;z-index:8}
+#selbar .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#selbar button{color:var(--ink)}#selbar button.pri{color:var(--card)}
+#toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;display:none;z-index:9;width:max-content;max-width:92vw;font-size:14px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(520px,94vw);padding:18px}
+dialog::backdrop{background:#0008}
+.grp{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}.grp>label,.grp>.lb{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.disc{margin-bottom:10px}.disc .row{justify-content:space-between;font-size:14px}.track{height:8px;background:var(--soft);border-radius:9px;overflow:hidden}.track i{display:block;height:100%;background:var(--c)}
+textarea{width:100%;min-height:90px;font:12px monospace}
+</style></head><body>
+<header><div class="wrap">
+<h1>Bosque</h1><div class="sub">Cronograma de estudos adaptável</div>
+<div class="stats" id="stats"></div><div class="sub" id="sync" role="status"></div>
+<svg id="floresta" viewBox="0 0 800 52" preserveAspectRatio="xMidYMax meet" role="img"></svg>
+</div></header>
+<nav><div class="wrap" id="tabs"></div></nav>
+<main><div class="wrap" id="view" aria-live="polite">Carregando seu cronograma…</div></main>
+<div id="selbar"><div class="wrap"></div></div><div id="toast" role="status"></div>
+<dialog id="dlg"></dialog>
+<script>
+const BASE=[["s1-0",1,"1","Administrativo","Introdução e Princípios",0.5,1.0,0,"half","",0],["s1-1",1,"2","Constitucional","Poder Executivo",0.5,1.0,0,"half","",0],["s1-2",1,"3","Administrativo","Responsabilidade Civil do Estado",0.5,1.0,0,"half","",0],["s1-3",1,"4","Constitucional","Poder Judiciário",0.5,1.0,0,"half","",0],["s1-4",1,"5–6","Processo Civil","Normas Fundamentais até Competência",3.0,1.5,0,"dbl","CPC, arts. 1º a 69",0],["s1-5",1,"6","Administrativo","Poderes da Administração Pública",0.25,0.5,0,"half","",0],["s1-6",1,"7","Processo do Trabalho","Competência da Justiça do Trabalho",1.0,1.0,0,"","",0],["s2-0",2,"8","Constitucional","Poder Legislativo: Processo Legislativo",0.5,1.0,0,"half","",0],["s2-1",2,"9–10","Administrativo","Organização Administrativa",1.0,2.0,0,"half","",0],["s2-2",2,"11","Constitucional","Poder Legislativo: Órgãos e Tribunal de Contas",0.5,1.0,0,"half","",0],["s2-3",2,"12","Constitucional","Funções Essenciais à Justiça",0.5,1.0,0,"half","",0],["s2-4",2,"13–14","Processo Civil","Sujeitos Processuais, Litisconsórcio e Intervenção de Terceiros",4.0,2.0,0,"dbl","CPC, arts. 70 a 138",0],["s3-0",3,"15","Processo Civil","Atos Processuais até Valor da Causa",2.0,1.0,0,"dbl","CPC, arts. 188 a 293",0],["s3-1",3,"16","Processo do Trabalho","Atos Processuais e Nulidades",1.0,1.0,0,"","",0],["s3-2",3,"17","Processo do Trabalho","Partes e Procuradores",1.0,1.0,0,"","",0],["s3-3",3,"18","Administrativo","Atos Administrativos",0.5,1.0,0,"half","",0],["s3-4",3,"19","Processo Civil","Tutela Provisória",1.0,1.0,0,"","",0],["s3-5",3,"20","Administrativo","Bens Públicos",0.5,1.0,0,"half","",0],["s3-6",3,"21","Processo do Trabalho","Revisão de Direito Processual do Trabalho",1.0,1.0,0,"","",1],["s4-0",4,"22–23","Processo Civil","Processo de Conhecimento",3.0,1.5,0,"dbl","CPC, arts. 312 a 368",0],["s4-1",4,"23","Processo Civil","Revisão de Direito Processual Civil",0.5,0.5,0,"","",1],["s4-2",4,"24","Processo do Trabalho","Dissídios Individuais",1.0,1.0,0,"","",0],["s4-3",4,"25","Processo Civil","Sentença, Coisa Julgada e Cumprimento de Sentença",2.0,1.0,0,"dbl","CPC, arts. 485 a 538",0],["s4-4",4,"26","Processo do Trabalho","Recursos Trabalhistas",1.0,1.0,0,"","",0],["s4-5",4,"27","Constitucional","Revisão de Direito Constitucional",0.5,1.0,0,"half","",1],["s4-6",4,"28","Administrativo","Revisão de Direito Administrativo",0.5,1.0,0,"half","",1],["s5-0",5,"29","Processo Civil","Teoria Geral dos Recursos",1.0,1.0,0,"","",0],["s5-1",5,"30","Processo Civil","Recursos em Espécie",1.0,1.0,0,"","",0],["s5-2",5,"31–32","Administrativo","Licitações",1.0,2.0,0,"half","",0],["s5-3",5,"33–34","Tributário","Tributos: Conceitos e Espécies",1.0,2.0,0,"half","",0],["s5-4",5,"35","Processo do Trabalho","Procedimentos Especiais: Ação Rescisória e Mandado de Segurança",0.5,0.5,0,"","",0],["s5-5",5,"35","Geral","Minissimulado 1",0.5,0.5,0,"","",0],["s6-0",6,"36–37","Administrativo","Contratos Administrativos",0.75,1.5,0,"half","",0],["s6-1",6,"37–38","Tributário","Limitações ao Poder de Tributar",0.75,1.5,0,"half","",0],["s6-2",6,"39","Processo Civil","Procedimentos Especiais",2.0,1.0,0,"dbl","CPC, arts. 539 a 770",0],["s6-3",6,"40","Tributário","Obrigação Tributária e Crédito Tributário",0.5,1.0,0,"half","",0],["s6-4",6,"41","Tributário","Responsabilidade Tributária",0.5,1.0,0,"half","",0],["s6-5",6,"42","Tributário","Revisão de Direito Tributário",0.5,1.0,0,"half","",1],["s7-0",7,"43–44","Constitucional","Controle de Constitucionalidade",1.0,2.0,0,"half","",0],["s7-1",7,"45","Tributário","Suspensão do Crédito Tributário",0.5,1.0,0,"half","",0],["s7-2",7,"46","Administrativo","Serviços Públicos e PPP",0.5,1.0,0,"half","",0],["s7-3",7,"47–48","Tributário","Extinção e Exclusão do Crédito Tributário",1.0,2.0,0,"half","",0],["s7-4",7,"49","Processo Civil","Revisão de Direito Processual Civil",1.0,1.0,0,"","",1],["s8-0",8,"50","Administrativo","Intervenção Restritiva do Estado na Propriedade Privada",0.25,0.5,0,"half","",0],["s8-1",8,"50","Administrativo","Revisão de Direito Administrativo",0.25,0.5,0,"half","",1],["s8-2",8,"51","Processo Civil","Introdução ao Processo Coletivo",1.0,1.0,0,"","",0],["s8-3",8,"52","Administrativo","Desapropriação",0.5,1.0,0,"half","",0],["s8-4",8,"53–54","Processo Civil","Ação Civil Pública",1.5,1.5,0,"","",0],["s8-5",8,"54–55","Processo Civil","Ação Popular",1.0,1.0,0,"","",0],["s8-6",8,"55","Processo Civil","Revisão de Direito Processual Civil",0.5,0.5,0,"","",1],["s8-7",8,"56","Processo Civil","Mandado de Segurança",1.0,1.0,0,"","",0],["s9-0",9,"57","Administrativo","Controle da Administração Pública",0.5,1.0,0,"half","",0],["s9-1",9,"58","Processo Civil","Teoria Geral da Execução",1.0,0.5,0,"dbl","CPC, arts. 771 a 925",0],["s9-2",9,"58","Tributário","Revisão de Direito Tributário",0.25,0.5,0,"half","",1],["s9-3",9,"59–60","Administrativo","Improbidade Administrativa",0.75,1.5,0,"half","",0],["s9-4",9,"60","Administrativo","Revisão de Direito Administrativo",0.25,0.5,0,"half","",1],["s9-5",9,"61","Processo Civil","Execução contra a Fazenda Pública",1.0,1.0,0,"","",0],["s9-6",9,"62","Processo Civil","Regime Constitucional de Precatórios",1.0,1.0,0,"","",0],["s9-7",9,"63","Constitucional","Revisão de Direito Constitucional",0.5,1.0,0,"half","",1],["s10-0",10,"64–65","Constitucional","Organização Política do Estado",1.0,2.0,0,"half","",0],["s10-1",10,"66–67","Administrativo","Agentes Públicos",1.0,2.0,0,"half","",0],["s10-2",10,"68","Tributário","Revisão de Direito Tributário",0.5,1.0,0,"half","",1],["s10-3",10,"69","Administrativo","Processo Administrativo Disciplinar",0.25,0.5,0,"half","",0],["s10-4",10,"69","Administrativo","Revisão de Direito Administrativo",0.25,0.5,0,"half","",1],["s10-5",10,"70","Processo Civil","Revisão de Direito Processual Civil",0.5,0.5,0,"","",1],["s10-6",10,"70","Geral","Minissimulado 2",0.5,0.5,0,"","",0],["s11-0",11,"71","Tributário","Garantias e Privilégios do Crédito Tributário e Administração Tributária",0.5,1.0,0,"half","",0],["s11-1",11,"72","Econômico","Ordem Econômica na CF e Intervenção do Estado",1.0,1.0,0,"","",0],["s11-2",11,"73–74","Processo Civil","Execução Fiscal",2.0,2.0,0,"","",0],["s11-3",11,"75","Processo do Trabalho","Execução Trabalhista",0.5,0.5,0,"","",0],["s11-4",11,"75","Processo Civil","Revisão de Direito Processual Civil",0.5,0.5,0,"","",1],["s11-5",11,"76","Processo Civil","Ação Rescisória e Querela Nullitatis",1.0,1.0,0,"","",0],["s11-6",11,"77","Econômico","Defesa da Concorrência",1.0,1.0,0,"","",0],["s12-0",12,"78","Financeiro","Princípios e Processo Legislativo Orçamentário",1.0,1.0,0,"full","",0],["s12-1",12,"79","Civil","LINDB",0.5,0.5,0,"","",0],["s12-2",12,"79","Processo Civil","Reclamação",0.5,0.5,0,"","",0],["s12-3",12,"80","Econômico","Direito Internacional Econômico",1.0,1.0,0,"","",0],["s12-4",12,"81","Financeiro","Receitas Públicas",1.0,1.0,0,"full","",0],["s12-5",12,"82–83","Civil","Pessoas Naturais, Pessoas Jurídicas e Bens",4.0,2.0,0,"dbl","CC, arts. 1º a 78",0],["s12-6",12,"84","Econômico","Revisão de Direito Econômico",0.5,0.5,0,"","",1],["s12-7",12,"84","Constitucional","Revisão de Direito Constitucional",0.25,0.5,0,"half","",1],["s13-0",13,"85","Financeiro","Despesas Públicas",1.0,1.0,0,"full","",0],["s13-1",13,"86–87","Civil","Fato, Ato e Negócio Jurídico até Prescrição e Decadência",4.0,2.0,0,"dbl","CC, arts. 104 a 232",0],["s13-2",13,"88","Financeiro","Controle Externo e Crédito Público",1.0,1.0,0,"full","",0],["s13-3",13,"89–90","Civil","Obrigações",3.0,1.5,0,"dbl","CC, arts. 233 a 420",0],["s13-4",13,"90","Processo Civil","Revisão de Direito Processual Civil",0.5,0.5,0,"","",1],["s13-5",13,"91","Financeiro","Revisão de Direito Financeiro",1.0,1.0,0,"full","",1],["s14-0",14,"92","Empresarial","Teoria Geral da Empresa",1.0,1.0,0,"full","",0],["s14-1",14,"93","Civil","Teoria Geral dos Contratos",2.0,1.0,0,"dbl","CC, arts. 421 a 480",0],["s14-2",14,"94","Internacional Público","Fontes do Direito Internacional",1.0,1.0,0,"","",0],["s14-3",14,"95–96","Empresarial","Direito Societário",2.0,2.0,0,"full","",0],["s14-4",14,"97–98","Civil","Contratos em Espécie",3.0,1.5,0,"dbl","CC, arts. 481–533, 538–692, 757–802 e 818–839; Lei 15.040/2024 (arts. selecionados)",0],["s14-5",14,"98","Civil","Revisão de Direito Civil",0.5,0.5,0,"","",1],["s15-0",15,"99","Empresarial","Títulos de Crédito",1.0,1.0,0,"full","",0],["s15-1",15,"100","Internacional Público","Sujeitos do Direito Internacional",1.0,1.0,0,"","",0],["s15-2",15,"101","Civil","Responsabilidade Civil",2.0,1.0,0,"dbl","CC, arts. 186–188, 854–886 e 927–954",0],["s15-3",15,"102–103","Empresarial","Falência e Recuperação Judicial",2.0,2.0,0,"full","",0],["s15-4",15,"104","Internacional Público","Obrigações e Compromissos",1.0,1.0,0,"","",0],["s15-5",15,"105","Empresarial","Revisão de Direito Empresarial",1.0,0.5,0,"full","",1],["s15-6",15,"105","Geral","Minissimulado 3",0.5,0.5,0,"","",0],["s16-0",16,"106","Internacional Público","Direito de Guerra e Sanções do Direito Internacional",1.0,1.0,0,"","",0],["s16-1",16,"107","Internacional Público","Serviço Diplomático e Consular",1.0,1.0,0,"","",0],["s16-2",16,"108","Civil","Posse",1.0,1.0,0,"","",0],["s16-3",16,"109","Internacional Público","Direito Comunitário e MERCOSUL",1.0,1.0,0,"","",0],["s16-4",16,"110–111","Civil","Direitos Reais",4.0,2.0,0,"dbl","CC, arts. 1.225–1.276, 1.314–1.358-B, 1.359–1.368-B, 1.369–1.418 e 1.419–1.510",0],["s16-5",16,"112","Internacional Público","Revisão de Direito Internacional Público",0.5,0.5,0,"","",1],["s16-6",16,"112","Constitucional","Revisão de Direito Constitucional",0.25,0.5,0,"half","",1],["s17-0",17,"113","Trabalho","Introdução, Fontes, Princípios e Sujeitos do Direito do Trabalho",1.0,1.0,0,"","",0],["s17-1",17,"114","Previdenciário","Seguridade Social e Princípios do RGPS",1.0,1.0,0,"full","",0],["s17-2",17,"115","Previdenciário","Temas Gerais: Dependentes, Carência e Período de Graça",1.0,1.0,0,"full","",0],["s17-3",17,"116","Empresarial","Propriedade Industrial",1.0,1.0,0,"full","",0],["s17-4",17,"117","Trabalho","Contrato Individual de Trabalho",1.0,1.0,0,"","",0],["s17-5",17,"118","Trabalho","Salário e Remuneração",1.0,1.0,0,"","",0],["s17-6",17,"119","Processo do Trabalho","Revisão de Direito Processual do Trabalho",1.0,1.0,0,"","",1],["s18-0",18,"120","Processo Penal","Inquérito Policial",1.0,1.0,0,"","",0],["s18-1",18,"121","Processo Penal","Ação Penal",1.0,1.0,0,"","",0],["s18-2",18,"122","Previdenciário","Segurados, Filiação e Inscrição",1.0,1.0,0,"full","",0],["s18-3",18,"123–124","Processo Penal","Prisões e Liberdade Provisória",2.0,2.0,0,"","",0],["s18-4",18,"125","Trabalho","Duração do Trabalho",1.0,1.0,0,"","",0],["s18-5",18,"126","Civil","Revisão de Direito Civil",1.0,1.0,0,"","",1],["s19-0",19,"127–128","Constitucional","Teoria da Constituição, Constitucionalismo e Hermenêutica",1.0,2.0,0,"half","",0],["s19-1",19,"129–130","Previdenciário","Benefícios em Espécie",2.0,2.0,0,"full","",0],["s19-2",19,"131","Trabalho","Extinção do Contrato de Trabalho",1.0,1.0,0,"","",0],["s19-3",19,"132","Processo Penal","Provas",1.0,1.0,0,"","",0],["s19-4",19,"133","Trabalho","Segurança e Medicina do Trabalho",1.0,1.0,0,"","",0],["s20-0",20,"134","Penal","Introdução à Parte Geral",1.0,1.0,0,"","",0],["s20-1",20,"135","Penal","Introdução à Teoria do Crime",1.0,1.0,0,"","",0],["s20-2",20,"136","Previdenciário","Temas Finais: Aspectos Processuais",1.0,1.0,0,"full","",0],["s20-3",20,"137","Previdenciário","Acidente de Trabalho",1.0,1.0,0,"full","",0],["s20-4",20,"138","Previdenciário","Previdência Complementar",1.0,1.0,0,"full","",0],["s20-5",20,"139","Previdenciário","Revisão de Direito Previdenciário",1.0,1.0,0,"full","",1],["s20-6",20,"140","Econômico","Revisão de Direito Econômico",0.5,0.33,0,"","",1],["s20-7",20,"140","Empresarial","Revisão de Direito Empresarial",1.0,0.33,0,"full","",1],["s20-8",20,"140","Geral","Minissimulado 4",0.5,0.33,0,"","",0],["s21-0",21,"141","Penal","Fato Típico: Conduta",1.0,1.0,0,"","",0],["s21-1",21,"142","Penal","Fato Típico: Nexo Causal, Resultado, Tipicidade, Tentativa e Consumação",1.0,1.0,0,"","",0],["s21-2",21,"143","Administrativo","RPPS",0.5,1.0,0,"half","",0],["s21-3",21,"144","Trabalho","Férias",0.5,0.5,0,"","",0],["s21-4",21,"144","Administrativo","Terceiro Setor",0.25,0.5,0,"half","",0],["s21-5",21,"145","Tributário","Competência, Fontes e Normas Tributárias",0.25,0.5,0,"half","",0],["s21-6",21,"145","Processo Penal","Revisão de Direito Processual Penal",0.5,0.5,0,"","",1],["s21-7",21,"146","Trabalho","Direito Coletivo do Trabalho",0.5,0.5,0,"","",0],["s21-8",21,"146","Processo do Trabalho","Dissídios Coletivos",0.5,0.5,0,"","",0],["s21-9",21,"147","Administrativo","Revisão de Direito Administrativo",0.5,1.0,0,"half","",1],["s22-0",22,"148","Penal","Ilicitude",1.0,1.0,0,"","",0],["s22-1",22,"149","Penal","Culpabilidade e Imputabilidade",1.0,1.0,0,"","",0],["s22-2",22,"150","Constitucional","Poder Constituinte",0.25,0.5,0,"half","",0],["s22-3",22,"150","Constitucional","Revisão de Direito Constitucional",0.25,0.5,0,"half","",1],["s22-4",22,"151","Penal","Concurso de Pessoas",1.0,1.0,0,"","",0],["s22-5",22,"152","Penal","Extinção da Punibilidade",1.0,1.0,0,"","",0],["s22-6",22,"153","Constitucional","Teoria Geral dos Direitos e Garantias Fundamentais",0.5,1.0,0,"half","",0],["s22-7",22,"154","Trabalho","Estabilidade, Garantia de Emprego e Aviso Prévio",0.5,0.5,0,"","",0],["s22-8",22,"154","Trabalho","Revisão de Direito do Trabalho",0.5,0.5,0,"","",1],["s23-0",23,"155–156","Penal","Crimes contra a Administração Pública",2.0,2.0,0,"","",0],["s23-1",23,"157","Processo Penal","Suspensão Condicional do Processo e Juizado Especial",1.0,1.0,0,"","",0],["s23-2",23,"158–159","Constitucional","Eficácia e Aplicabilidade das Normas Constitucionais",0.75,1.5,0,"half","",0],["s23-3",23,"159","Processo Penal","Interceptação Telefônica",0.5,0.5,0,"","",0],["s23-4",23,"160","Penal","Lavagem de Dinheiro",0.5,0.5,0,"","",0],["s23-5",23,"160","Penal","Revisão de Direito Penal",0.5,0.5,0,"","",1],["s23-6",23,"161","Constitucional","Nacionalidade, Direitos Políticos e Partidos Políticos",0.25,0.5,0,"half","",0],["s23-7",23,"161","Penal","Crime Organizado",0.5,0.5,0,"","",0],["s24-0",24,"162","Processo Penal","Revisão de Direito Processual Penal",1.0,1.0,0,"","",1],["s24-1",24,"163","Processo Penal","Procedimentos",1.0,1.0,0,"","",0],["s24-2",24,"164","Administrativo","Processo Administrativo",0.25,0.5,0,"half","",0],["s24-3",24,"164","Penal","Revisão de Direito Penal",0.5,0.5,0,"","",1],["s24-4",24,"165","Administrativo","Consórcios Públicos",0.25,0.5,0,"half","",0],["s24-5",24,"165","Civil","Revisão de Direito Civil",0.5,0.5,0,"","",1],["s24-6",24,"166","Constitucional","Direitos e Garantias Fundamentais",0.5,1.0,0,"half","",0],["s24-7",24,"167","Civil","Atos Unilaterais, Preferências e Privilégios Creditórios",0.5,0.5,0,"","",0],["s24-8",24,"167","Constitucional","Revisão de Direito Constitucional",0.25,0.5,0,"half","",1],["s24-9",24,"168","Processo Civil","Revisão de Direito Processual Civil",1.0,1.0,0,"","",1],["s25-0",25,"169","Processo Civil","Suspensão de Segurança",1.0,1.0,0,"","",0],["s25-1",25,"170","Processo Civil","Sistema de Decisões Vinculantes",0.5,0.5,0,"","",0],["s25-2",25,"170","Empresarial","Revisão de Direito Empresarial",1.0,0.5,0,"full","",1],["s25-3",25,"171","Processo Civil","Intervenção Anômala",0.5,0.5,0,"","",0],["s25-4",25,"171","Processo Penal","Revisão de Direito Processual Penal",0.5,0.5,0,"","",1],["s25-5",25,"172–173","Geral","Teses de REsps Repetitivos e IAC no STJ",2.0,2.0,0,"","",0],["s25-6",25,"174","Geral","Lei seca: Lei 10.259/2001 + 20 questões",0.5,0.5,0,"","",0],["s25-7",25,"174–175","Geral","Teses com Repercussão Geral no STF",1.0,1.0,0,"","",0],["s25-8",25,"175","Geral","Minissimulado 5",0.5,0.5,0,"","",0]],DIV={"s1-4":[[1,"Normas fundamentais e aplicação das normas processuais","CPC, arts. 1º a 15"],[1,"Jurisdição, ação, limites da jurisdição nacional e cooperação internacional","CPC, arts. 16 a 41"],[1,"Competência e cooperação nacional","CPC, arts. 42 a 69"]],"s2-4":[[1,"Capacidade processual, deveres das partes e litigância de má-fé","CPC, arts. 70 a 81"],[1,"Despesas, honorários, gratuidade, procuradores e sucessão processual","CPC, arts. 82 a 112"],[1,"Litisconsórcio e assistência","CPC, arts. 113 a 124"],[1,"Denunciação, chamamento, desconsideração da personalidade jurídica e amicus curiae","CPC, arts. 125 a 138"]],"s3-0":[[1,"Forma, tempo, lugar e prazos dos atos processuais","CPC, arts. 188 a 235"],[1,"Comunicação dos atos, nulidades, distribuição e valor da causa","CPC, arts. 236 a 293"]],"s4-0":[[1,"Formação, suspensão, extinção e petição inicial","CPC, arts. 312 a 331"],[1,"Improcedência liminar, conciliação, contestação, reconvenção e revelia","CPC, arts. 332 a 346"],[1,"Providências preliminares, julgamento conforme o estado, saneamento e instrução","CPC, arts. 347 a 368"]],"s4-3":[[1,"Sentença, remessa necessária, tutela específica e coisa julgada","CPC, arts. 485 a 508"],[1,"Liquidação e cumprimento de sentença","CPC, arts. 509 a 538"]],"s6-2":[[1,"Da consignação em pagamento ao inventário e partilha","CPC, arts. 539 a 673"],[1,"De embargos de terceiro à jurisdição voluntária, com ações de família e monitória","CPC, arts. 674 a 770"]],"s8-4":[[1,"Objeto, competência, legitimidade, compromisso de ajustamento e inquérito civil","Lei 7.347/85, arts. 1º a 10"],[0.5,"Procedimento final, sentença, coisa julgada e sucumbência","Lei 7.347/85, art. 11 até o fim"]],"s11-2":[[1,"Dívida ativa, petição inicial, citação, garantia e penhora","Lei 6.830/80, arts. 1º a 15"],[1,"Embargos, expropriação, prescrição intercorrente e disposições finais","Lei 6.830/80, art. 16 até o fim"]],"s12-5":[[1,"Personalidade, capacidade e direitos da personalidade","CC, arts. 1º a 21"],[1,"Ausência","CC, arts. 22 a 39"],[1,"Pessoas jurídicas, associações e fundações","CC, arts. 40 a 69"],[1,"Domicílio e bens","CC, arts. 70 a 103"]],"s13-1":[[1,"Negócio jurídico: disposições gerais, representação, condição, termo e encargo","CC, arts. 104 a 137"],[1,"Defeitos e invalidade do negócio jurídico","CC, arts. 138 a 184"],[1,"Atos lícitos e ilícitos, prescrição e decadência","CC, arts. 185 a 211"],[1,"Prova","CC, arts. 212 a 232"]],"s13-3":[[1,"Modalidades e transmissão das obrigações","CC, arts. 233 a 303"],[1,"Adimplemento e extinção","CC, arts. 304 a 388"],[1,"Inadimplemento, perdas e danos, juros, cláusula penal e arras","CC, arts. 389 a 420"]],"s14-1":[[1,"Disposições gerais, formação, estipulações e vícios redibitórios","CC, arts. 421 a 446"],[1,"Evicção, contratos aleatórios, preliminar, pessoa a declarar e extinção","CC, arts. 447 a 480"]],"s14-3":[[1,"Disposições gerais, sociedades não personificadas, simples, em nome coletivo e comandita simples","CC, arts. 981 a 1.051"],[1,"Limitada, demais tipos, operações societárias e sociedades dependentes de autorização","CC, arts. 1.052 a 1.141"]],"s14-4":[[1,"Compra e venda, troca e doação","CC, arts. 481 a 533 e 538 a 564"],[1,"Locação, empréstimo, prestação de serviço, empreitada, depósito e mandato","CC, arts. 565 a 692"],[1,"Seguro e fiança","CC, arts. 818 a 839; Lei 15.040/2024, arts. 1º a 8º, 35 a 38, 54 a 60, 70 a 75, 87, 88, 98, 112 a 115, 125 e 126. CC 757 a 802: revogados"]],"s15-2":[[1,"Ato ilícito e obrigação de indenizar","CC, arts. 186 a 188 e 927 a 943"],[1,"Indenização e atos unilaterais","CC, arts. 944 a 954 e 854 a 886"]],"s15-3":[[1,"Disposições comuns, recuperação judicial e convolação em falência","Lei 11.101/2005, arts. 1º a 74"],[1,"Falência, recuperação extrajudicial, insolvência transnacional, crimes e disposições finais","Lei 11.101/2005, art. 75 até o fim"]],"s16-4":[[1,"Disposições gerais e propriedade: aquisição e perda","CC, arts. 1.225 a 1.276"],[1,"Condomínio geral e edilício","CC, arts. 1.314 a 1.358-B"],[1,"Propriedade resolúvel e fiduciária, superfície, servidões, usufruto, uso, habitação e promitente comprador","CC, arts. 1.359 a 1.418"],[1,"Penhor, hipoteca e anticrese","CC, arts. 1.419 a 1.510"]],"s18-3":[[1,"Disposições gerais e prisão em flagrante","CPP, arts. 282 a 310"],[1,"Preventiva, domiciliar, cautelares, liberdade provisória e prisão temporária","CPP, arts. 311 a 350; Lei 7.960/89"]],"s19-1":[[1,"Aposentadorias","Lei 8.213/91, arts. 42 a 58 (ler com a EC 103/2019)"],[1,"Auxílios, salários-família e maternidade, pensão, serviço social e habilitação","Lei 8.213/91, arts. 59 a 89"]],"s23-0":[[1,"Crimes praticados por funcionário público","CP, arts. 312 a 327"],[1,"Crimes praticados por particular","CP, arts. 328 a 337-A"]],"s25-5":[[1,"Primeira metade",""],[1,"Segunda metade",""]]};
+/* motor de agendamento: função pura, sem DOM */
+const EPS=1e-9, FULL=['Previdenciário','Empresarial','Financeiro'];
+const q=n=>Math.round(n*4)/4;
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(Date.UTC(a,b-1,c))};
+const iso=d=>d.toISOString().slice(0,10);
+const addDays=(s,n)=>{const d=pd(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+function doneMap(done){const m={};for(const l of done)m[l.i]=(m[l.i]||0)+l.w;return m}
+function schedule(st,today,info){
+  const dm=doneMap(st.done), byId={};
+  for(const t of st.tasks)byId[t.i]=t;
+  let Q=[];for(const t of st.tasks){const r=q(t.w-(dm[t.i]||0));if(r>EPS)Q.push({t,r,x:info(t).full})}
+  const days=[];let d=st.start>today?st.start:today, guard=0;
+  while(Q.length&&guard++<3000){
+    const capSet=st.over[d];
+    const cap=capSet!==undefined?capSet:(st.dow[pd(d).getUTCDay()]?1:0);
+    const logs=st.done.filter(l=>l.d===d);
+    let used=logs.reduce((a,l)=>a+l.w,0);
+    const doneTasks=logs.map(l=>byId[l.i]).filter(Boolean);
+    let excl=doneTasks.map(t=>info(t).full?info(t).disc:null).find(Boolean)||null;
+    const items=[], fam=new Set(doneTasks.filter(t=>t.k).map(t=>t.k));
+    let closed=cap<=EPS||used>=cap-EPS;
+    const put=(e,w)=>{items.push({id:e.t.i,w,before:q(e.t.w-e.r),total:e.t.w});used+=w;e.r=q(e.r-w);if(e.t.k)fam.add(e.t.k);if(e.r<=EPS)Q.splice(Q.indexOf(e),1)};
+    let n=0;
+    while(!closed&&Q.length&&n++<60){
+      const e=Q[0];
+      if(e.t.g){ /* metas concentradas: todas no mesmo dia */
+        const block=Q.filter(o=>o.t.g===e.t.g);
+        const free=!items.length&&doneTasks.every(t=>t.g===e.t.g);
+        if(free){for(const o of block)put(o,o.r);closed=true;break}
+      } else if(e.x){ /* disciplina de dia inteiro */
+        const disc=info(e.t).disc;
+        if(!items.length&&!logs.length){put(e,Math.min(e.r,cap));closed=true;break}
+      } else if(!excl){
+        const room=q(cap-used);
+        if(!(e.t.k&&fam.has(e.t.k))&&room>EPS){
+          if(e.r<=room+EPS){put(e,e.r);closed=used>=cap-EPS;continue}
+          if((room>=.5&&!e.t.a)||used<=EPS){put(e,room);closed=true;break}
+        }
+      }
+      /* não coube: completa a sobra com a próxima meta comum que couber, sem ultrapassar a carga */
+      if((items.length||logs.length)&&!excl){
+        const room=q(cap-used);
+        const alt=room>EPS&&Q.slice(1,13).find(o=>!o.t.g&&!o.x&&!(o.t.k&&(fam.has(o.t.k)||Q.find(z=>z.t.k===o.t.k)!==o))&&(o.r<=room+EPS||(room>=.5&&!o.t.a)));
+        if(alt){put(alt,Math.min(alt.r,room));closed=used>=cap-EPS;continue}
+      }
+      break;
+    }
+    days.push({date:d,cap,items,used:q(used),off:cap<=EPS});
+    d=addDays(d,1);
+  }
+  return {days,left:Q.length};
+}
+
+const B={};for(const a of BASE)B[a[0]]={sem:a[1],meta:a[2],disc:a[3],title:a[4],w:a[5],orig:a[6],pag:a[7],rule:a[8],lei:a[9],rev:a[10]};
+const COL={'Administrativo':'#4f7d8c','Constitucional':'#3f6b45','Tributário':'#b0862f','Processo Civil':'#8a5a3a','Civil':'#a3603f','Processo do Trabalho':'#77688c','Trabalho':'#8d7aa6','Econômico':'#5b7f6e','Financeiro':'#9a8a2f','Empresarial':'#2f6f6a','Internacional Público':'#58729b','Previdenciário':'#9b5566','Processo Penal':'#765a55','Penal':'#8c4a43','Geral':'#8a9a5b'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowISO=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const fmt=(s,o)=>pd(s).toLocaleDateString('pt-BR',Object.assign({timeZone:'UTC'},o));
+const dlong=s=>fmt(s,{weekday:'long',day:'numeric',month:'long'}), dshort=s=>fmt(s,{day:'2-digit',month:'2-digit',year:'numeric'});
+const fr=n=>{n=q(n);const i=Math.floor(n),f={0:'',0.25:'¼',0.5:'½',0.75:'¾'}[q(n-i)];return (i||!f?i:'')+f};
+const dd=n=>fr(n)+(n>1?' dias':' dia');
+function partsOf(b){return DIV[b].map((x,j)=>({i:b+'.'+(j+1),b,w:x[0],k:'d'+b,p:j,a:1}))}
+/* aplica as divisões por lei seca às metas ainda não editadas, preservando o que já foi feito */
+function migrate(o){if(o.pv>=2)return o;const tasks=[];
+  for(const t of o.tasks){if(!DIV[t.b]||t.i!==t.b||t.n||t.g||t.k||t.d||t.w!==B[t.b].w){tasks.push(t);continue}
+    const parts=partsOf(t.b),logs=o.done.filter(l=>l.i===t.i);o.done=o.done.filter(l=>l.i!==t.i);
+    let j=0,room=parts[0].w;for(const l of logs){let w=l.w;while(w>EPS&&j<parts.length){const x=Math.min(w,room);o.done.push({i:parts[j].i,w:x,d:l.d});w-=x;room-=x;if(room<=EPS){j++;room=j<parts.length?parts[j].w:0}}}
+    tasks.push(...parts)}
+  o.tasks=tasks;o.pv=2;return o}
+const fresh=()=>migrate({v:1,ts:0,start:'2026-11-30',dow:[1,1,1,1,1,1,1],over:{},tasks:BASE.map(a=>({i:a[0],b:a[0],w:a[5]})),done:[],n:1});
+function info(t){const b=B[t.b]||{};const disc=t.d||b.disc||'Geral';const pt=t.p!==undefined&&DIV[t.b]?DIV[t.b][t.p]:null;
+  return Object.assign({},b,{disc,title:t.n||(pt?`${b.title} (parte ${t.p+1}/${DIV[t.b].length})`:b.title)||'Meta',foco:pt&&!t.n?pt[1]:'',lei:pt?(t.n?'':pt[2]):(t.n||t.k?'':b.lei),full:FULL.includes(disc)})}
+let S=fresh(),tab='hoje',regDate=null,sel=new Set(),selMode=false,limit=14,filtro='',undo=[],plan,today=nowISO(),ref=null,syncMsg='Salvo neste aparelho';
+
+/* ---------- persistência (somente neste aparelho) ---------- */
+const LS='bosque-v1';
+const isD=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x),isId=x=>typeof x==='string'&&/^[\w.-]+$/.test(x),isW=x=>typeof x==='number'&&x>0&&x<=1000;
+const valid=o=>!!o&&o.v===1&&Array.isArray(o.tasks)&&Array.isArray(o.done)&&Array.isArray(o.dow)&&o.dow.length===7&&o.dow.every(x=>x===0||x===1)&&isD(o.start)
+  &&o.tasks.every(t=>t&&isId(t.i)&&typeof t.b==='string'&&isW(t.w))&&o.done.every(l=>l&&isId(l.i)&&isW(l.w)&&isD(l.d))
+  &&Object.entries(o.over||{}).every(([k,v])=>isD(k)&&typeof v==='number'&&v>=0&&v<=10)&&(o.n===undefined||Number.isInteger(o.n));
+const norm=o=>migrate(Object.assign({over:{},n:1,ts:0},o));
+function load(){try{const raw=localStorage.getItem(LS);if(!raw)return;const o=JSON.parse(raw);if(valid(o))S=norm(o)}catch(e){syncMsg='Não foi possível ler os dados salvos'}}
+function cache(){try{localStorage.setItem(LS,JSON.stringify(S));syncMsg='Salvo neste aparelho';return true}catch(e){syncMsg='FALHA AO SALVAR: gere um backup em Ajustes';return false}}
+function change(fn,msg){undo.push(JSON.stringify(S));if(undo.length>30)undo.shift();fn();S.ts=Date.now();const ok=cache();render();if(!ok)toast(syncMsg);else if(msg)toast(msg);if(cfg){if(!conflict)status('Alterações aguardando envio');queueSync(3000)}}
+load();
+window.addEventListener('storage',e=>{if(e.key===LS){load();undo=[];render()}else if(e.key===SK){gen++;cfg=lsGet(SK);conflict=null;render()}});
+let tm;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tm);tm=setTimeout(()=>t.style.display='none',3200)}
+
+/* ---------- operações ---------- */
+const T=id=>S.tasks.find(t=>t.i===id);
+const dsum=id=>S.done.reduce((a,l)=>a+(l.i===id?l.w:0),0);
+const nid=p=>p+(S.n++)+'-'+Date.now().toString(36);
+function markDone(ids){const date=regDate||today;change(()=>{for(const[i,w]of ids)S.done.push({i,w,d:date})},'Concluído em '+dshort(date)+'. Cronograma reajustado.')}
+function moveBefore(ids,target){const m=S.tasks.filter(t=>ids.includes(t.i));S.tasks=S.tasks.filter(t=>!ids.includes(t.i));let k=target?S.tasks.findIndex(t=>t.i===target):-1;S.tasks.splice(k<0?S.tasks.length:k,0,...m)}
+const pend=()=>{const m=doneMap(S.done);return S.tasks.filter(t=>t.w-(m[t.i]||0)>EPS)};
+const mates=t=>t.g?S.tasks.filter(o=>o.g===t.g).map(o=>o.i):[t.i];
+function shift(id,dir){const t=T(id),ids=mates(t),p=pend(),first=p.findIndex(o=>ids.includes(o.i)),last=first+p.filter(o=>ids.includes(o.i)).length-1;
+  change(()=>{if(dir<0){const o=p[first-1];if(o)moveBefore(ids,mates(o).map(i=>i)[0])}else{const o=p[last+1];if(o){const om=mates(o);moveBefore(om,ids[0])}}},'Ordem alterada.')}
+function moveToDate(id,date){const ids=mates(T(id));if(date<today)return toast('Escolha hoje ou uma data futura.');
+  change(()=>{ /* retira, recalcula e insere antes da primeira meta prevista a partir da data */
+    const rest=Object.assign({},S,{tasks:S.tasks.filter(t=>!ids.includes(t.i))});
+    let target=null;for(const d of schedule(rest,today,info).days){if(d.date>=date&&d.items.length){const it=d.items.find(x=>x.before<=dsum(x.id)+EPS)||d.items[0];target=it.id;break}}
+    if(target)target=mates(T(target))[0];moveBefore(ids,target)},'Meta reposicionada para perto de '+dshort(date)+'.')}
+function split(id,n,total){const t=T(id),dn=dsum(id),rem=q(total-dn);const units=Math.round(rem*4);if(units<n)return toast('Aumente a duração: cada parte precisa de ao menos ¼ de dia.');
+  change(()=>{const fam=t.k||nid('k'),name=info(t).title.replace(/ \(parte \d+\/\d+\)$/,''),parts=[];
+    for(let j=0;j<n;j++){const w=(Math.floor(units/n)+(j<units%n?1:0))/4;parts.push({i:nid('p'),b:t.b,w,k:fam,a:t.a,n:`${name}${t.p!==undefined?` [${t.p+1}.${j+1}]`:''} (parte ${j+1}/${n})`,d:t.d})}
+    const k=S.tasks.indexOf(t);delete t.g;
+    if(dn>EPS){t.w=q(dn);S.tasks.splice(k+1,0,...parts)}else S.tasks.splice(k,1,...parts)},`Meta dividida em ${n} partes, em dias diferentes.`)}
+function rejoin(id){const t=T(id);change(()=>{const fam=S.tasks.filter(o=>o.k===t.k),keep=fam[0],ids=fam.map(o=>o.i);
+  keep.w=q(fam.reduce((a,o)=>a+o.w,0));for(const l of S.done)if(ids.includes(l.i))l.i=keep.i;
+  S.tasks=S.tasks.filter(o=>o===keep||!ids.includes(o.i));delete keep.k;delete keep.g;delete keep.a;delete keep.p;if(B[keep.b])delete keep.n;else keep.n=info(keep).title.replace(/ \(parte \d+\/\d+\)$/,'')},'Todas as partes do assunto foram reunidas.')}
+function concentrate(){const ids=S.tasks.filter(t=>sel.has(t.i)).map(t=>t.i);if(ids.length<2)return toast('Selecione pelo menos duas metas.');
+  change(()=>{const g=nid('g'),first=ids[0];for(const i of ids){T(i).g=g}
+    const k=S.tasks.findIndex(t=>t.i===first),m=S.tasks.filter(t=>t.g===g),before=S.tasks.slice(0,k),after=S.tasks.slice(k).filter(t=>t.g!==g);S.tasks=[...before,...m,...after];ungroupSingles()},'Metas concentradas no mesmo dia.');
+  sel.clear();selMode=false;render()}
+function ungroupSingles(){const c={};for(const t of S.tasks)if(t.g)c[t.g]=(c[t.g]||0)+1;for(const t of S.tasks)if(t.g&&c[t.g]<2)delete t.g}
+
+/* ---------- telas ---------- */
+function card(it,opts){
+  const t=T(it.id),x=info(t),partial=it.total-it.w>EPS;
+  const origem=t.b&&B[t.b]?`Semana ${x.sem}, meta ${x.meta}`:'Meta criada por você';
+  const tags=(partial?`<span class="tag">trecho: ${fr(it.before)}–${fr(it.before+it.w)} de ${dd(it.total)}</span>`:'')+(t.g?'<span class="tag">concentrada</span>':'')+(x.full?'<span class="tag">dia inteiro</span>':'');
+  return `<div class="task ${sel.has(t.i)?'sel':''}" style="--c:${COL[x.disc]||COL.Geral}">
+  ${selMode?`<input type="checkbox" data-a="sel" data-id="${esc(t.i)}" ${sel.has(t.i)?'checked':''} aria-label="Selecionar ${esc(x.title)}">`
+   :`<input type="checkbox" data-a="done" data-id="${esc(t.i)}" data-w="${+it.w}" aria-label="Concluir ${esc(x.title)}">`}
+  <div class="tb"><div class="meta">${esc(x.disc)} · ${dd(it.w)}</div><div class="tt">${esc(x.title)}</div>
+  ${x.foco?`<div>${esc(x.foco)}</div>`:''}${x.lei?`<div class="lei">Lei seca: ${esc(x.lei)}</div>`:''}<div class="meta">${tags}${esc(origem)}</div></div>
+  <button class="more" data-a="edit" data-id="${esc(t.i)}" aria-label="Editar ${esc(x.title)}">Editar</button></div>`}
+const doneCard=l=>{const t=T(l.i);if(!t)return'';const x=info(t),k=S.done.indexOf(l);return `<div class="task done" style="--c:${COL[x.disc]||COL.Geral}"><input type="checkbox" checked data-a="undone" data-k="${k}" aria-label="Desmarcar ${esc(x.title)}"><div class="tb"><div class="meta">${esc(x.disc)} · ${dd(l.w)}</div><div class="tt">${esc(x.title)}</div></div></div>`};
+function dayBlock(d,label){
+  const logs=S.done.filter(l=>l.d===d.date),caps=[0,.5,1,1.5,2,2.5,3];if(!caps.includes(d.cap))caps.push(d.cap);
+  return `<section class="day"><div class="dh"><h3>${label||esc(dlong(d.date))}</h3>${d.used>d.cap+EPS&&d.cap>0?`<span class="load">carga: ${dd(d.used)}</span>`:''}
+  <select data-a="cap" data-d="${d.date}" aria-label="Carga de ${esc(dlong(d.date))}">${caps.sort().map(c=>`<option value="${c}" ${c===d.cap?'selected':''}>${c?'Carga '+fr(c):'Folga'}</option>`).join('')}</select>
+  <button data-a="new" data-d="${d.date}">+ Meta</button></div>
+  ${logs.map(doneCard).join('')}${d.items.map(i=>card(i)).join('')}
+  ${!d.items.length&&!logs.length?`<div class="empty">${d.off?'Folga. As metas seguem para o próximo dia de estudo.':'Nada previsto.'}</div>`:''}
+  </section>`}
+function viewHoje(){
+  let h=`<div class="bar"><label for="reg">Registrar conclusões em</label><input type="date" id="reg" data-a="reg" max="${today}" value="${regDate||today}"></div>`;
+  if(regDate&&regDate!==today)h+=`<div class="note warn">As próximas marcações serão registradas em ${dshort(regDate)}.</div>`;
+  if(S.start>today)h+=`<div class="note">O cronograma começa em ${dshort(S.start)}. Para começar antes, mude a data em Ajustes.</div>`;
+  if(!plan.days.length&&!S.done.some(l=>l.d===today))return h+'<div class="note">Todas as metas foram concluídas.</div>';
+  let ds=plan.days.slice();
+  if(S.start>today){const logs=S.done.filter(l=>l.d===today);if(logs.length)h+=dayBlock({date:today,cap:1,items:[],used:0},'Hoje')}
+  const f=ds[0];if(f){h+=dayBlock(f,f.date===today?'Hoje, '+esc(fmt(today,{day:'numeric',month:'long'})):null);
+    if(f.items.length>1)h+=`<div class="bar"><button class="pri" data-a="all">Concluir todas deste dia</button></div>`;
+    const nx=ds.slice(1).filter(d=>d.items.length).slice(0,2);if(nx.length)h+='<h2 style="font-size:20px;margin:22px 0 12px">A seguir</h2>'+nx.map(d=>dayBlock(d)).join('')}
+  return h}
+function viewPlan(){
+  const discs=[...new Set(S.tasks.map(t=>info(t).disc))].sort();
+  let h=`<div class="bar"><button class="${selMode?'on':''}" data-a="selmode">${selMode?'Sair da seleção':'Selecionar para concentrar'}</button>
+  <select data-a="filtro" aria-label="Filtrar disciplina"><option value="">Todas as disciplinas</option>${discs.map(d=>`<option ${d===filtro?'selected':''}>${esc(d)}</option>`).join('')}</select>
+  <label for="ir">Ir para</label><input type="date" id="ir" data-a="goto" min="${today}"></div>`;
+  let ds=plan.days;if(filtro)ds=ds.map(d=>Object.assign({},d,{items:d.items.filter(i=>info(T(i.id)).disc===filtro)})).filter(d=>d.items.length);
+  h+=ds.slice(0,limit).map(d=>dayBlock(d)).join('')||'<div class="empty">Nenhuma meta pendente.</div>';
+  if(ds.length>limit)h+=`<button data-a="mais">Mostrar mais 14 dias (${ds.length-limit} restantes)</button>`;
+  return h}
+function viewProg(){
+  const m={};for(const t of S.tasks){const d=info(t).disc;m[d]=m[d]||[0,0];m[d][1]+=t.w;m[d][0]+=Math.min(t.w,dsum(t.i))}
+  let h='<h2 style="font-size:22px;margin-bottom:12px">Progresso por disciplina</h2>'+Object.keys(m).sort().map(d=>`<div class="disc" style="--c:${COL[d]||COL.Geral}"><div class="row"><span>${esc(d)}</span><span>${fr(m[d][0])} de ${dd(m[d][1])}</span></div><div class="track"><i style="width:${100*m[d][0]/m[d][1]}%"></i></div></div>`).join('');
+  const dates=[...new Set(S.done.map(l=>l.d))].sort().reverse();
+  h+='<h2 style="font-size:22px;margin:24px 0 12px">Histórico</h2>'+(dates.length?dates.map(d=>`<section class="day"><div class="dh"><h3>${esc(dlong(d))}</h3></div>${S.done.filter(l=>l.d===d).map(doneCard).join('')}</section>`).join(''):'<div class="empty">Marque uma meta como concluída para vê-la aqui.</div>');
+  return h}
+function viewCfg(){
+  return `<h2 style="font-size:22px">Ajustes</h2>
+  <div class="grp"><label for="st">Início do cronograma</label><input type="date" id="st" data-a="start" value="${S.start}"></div>
+  <div class="grp"><span class="lb">Dias de estudo na semana</span><div class="row">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((n,i)=>`<button data-a="dow" data-i="${i}" class="${S.dow[i]?'on':''}" aria-pressed="${!!S.dow[i]}">${n}</button>`).join('')}</div></div>
+  <div class="grp"><span class="lb">Regras aplicadas ao cronograma original (1 meta = 1 dia)</span>
+  <p>Assuntos com mais de um dia vêm divididos conforme a estrutura da lei seca.<br>Constitucional, Administrativo e Tributário, revisões inclusive: metade da duração.<br>Civil e Processo Civil com 50 ou mais artigos de lei seca indicados: dobro da duração (14 assuntos).<br>Previdenciário, Empresarial e Financeiro, revisões inclusive: dias exclusivos, de no mínimo um dia por meta.<br>Metas que dividiam um mesmo dia contam como frações dele.</p></div>
+  ${syncPanel()}
+  <div class="grp"><span class="lb">Instalar no celular</span>${standalone()?'<p>O app já está instalado.</p>':`${installEvt?'<div class="row"><button class="pri" data-a="install">Instalar o Bosque</button></div>':''}<p><b>Android (Chrome):</b> menu ⋮ → "Instalar app" ou "Adicionar à tela inicial".<br><b>iPhone (Safari):</b> Compartilhar → "Adicionar à Tela de Início".</p>`}</div>
+  <div class="grp"><span class="lb">Backup</span><p>${cfg?'O backup é uma cópia de segurança. Com a sincronização ligada, restaurar um backup também altera os outros aparelhos.':'Sem sincronização, os dados ficam só neste aparelho.'}${lastBk()?' Último backup gerado em '+dshort(lastBk())+'.':''}</p>
+  <div class="row"><button class="pri" data-a="export">Baixar backup</button><label for="arq">Restaurar de arquivo:</label><input type="file" id="arq" data-a="file" accept=".json,application/json,text/plain"></div>
+  <p class="meta">Alternativa: gerar o backup também preenche o campo abaixo, para copiar. Para restaurar um texto, cole-o e use o botão.</p><textarea id="bk" aria-label="Texto do backup"></textarea><div class="row"><button data-a="import">Restaurar o texto acima</button></div></div>
+  <div class="grp"><button data-a="reset">Restaurar o cronograma original</button></div>
+  <p class="meta">${esc(syncMsg)}</p>`}
+function trees(p){let s='';const n=25;for(let i=0;i<n;i++){const x=16+i*32,h=30+((i*13)%17),f=Math.max(0,Math.min(1,p*n-i)),y=48-h;
+  const path=`M${x} ${y}L${x+9} ${y+h*.45}H${x+5}L${x+13} ${y+h*.9}H${x-13}L${x-5} ${y+h*.45}H${x-9}Z`;
+  s+=`<path d="${path}" fill="#34553d"/>`;if(f>0)s+=`<clipPath id="c${i}"><rect x="${x-14}" y="${48-h*f}" width="28" height="${h*f}"/></clipPath><path d="${path}" fill="#a9c46c" clip-path="url(#c${i})"/>`;
+  s+=`<rect x="${x-1.5}" y="${y+h*.9}" width="3" height="${52-(y+h*.9)}" fill="#7a5a3a"/>`}return s}
+function render(){
+  today=nowISO();plan=schedule(S,today,info);
+  const tot=S.tasks.reduce((a,t)=>a+t.w,0),feito=S.done.reduce((a,l)=>a+l.w,0),pct=tot?feito/tot:0;
+  const last=a=>{for(let i=a.length-1;i>=0;i--)if(a[i].items.length)return a[i].date};
+  const end=plan.left?null:last(plan.days);
+  /* referência: o mesmo cronograma cumprido em dia desde o início */
+  const bp=schedule(Object.assign({},S,{done:[],over:{}}),S.start,info),bend=last(bp.days);
+  let delta='—';if(end&&bend){const n=Math.round((pd(end)-pd(bend))/864e5);delta=n>0?'+'+n+(n>1?' dias':' dia'):n<0?'−'+(-n)+(n<-1?' dias':' dia'):'em dia'}
+  $('#stats').innerHTML=`<div><b>${(100*pct).toLocaleString('pt-BR',{maximumFractionDigits:1})}%</b><span>concluído</span></div><div><b>${fr(tot-feito)}</b><span>dias de carga restantes</span></div><div><b>${end?dshort(end):plan.left?'sem previsão':'concluído'}</b><span>previsão de término</span></div><div><b>${delta}</b><span>em relação ao plano sem atrasos</span></div>`;
+  $('#floresta').innerHTML=trees(pct);$('#floresta').setAttribute('aria-label',`Bosque: ${Math.round(pct*100)}% cultivado`);
+  $('#sync').textContent=cfg&&!/FALHA/.test(syncMsg)?syncState:syncMsg;
+  $('#tabs').innerHTML=[['hoje','Hoje'],['plano','Cronograma'],['prog','Progresso'],['cfg','Ajustes']].map(([k,n])=>`<button data-a="tab" data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')+`<button data-a="back" ${undo.length?'':'disabled'} style="margin-left:auto">Desfazer</button>`;
+  const bk=$('#bk')&&$('#bk').value,sr=$('#surl')&&$('#surl').value,sk=$('#skey')&&$('#skey').value;
+  $('#view').innerHTML=(conflict?'<div class="note warn">Há um conflito de sincronização. <button data-a="conflito">Resolver</button></div>':'')+(plan.left&&!S.dow.some(Boolean)?'<div class="note warn">Nenhum dia de estudo ativo. Escolha ao menos um em Ajustes.</div>':'')+({hoje:viewHoje,plano:viewPlan,prog:viewProg,cfg:viewCfg})[tab]();
+  if(bk&&$('#bk'))$('#bk').value=bk;
+  if(sr&&$('#surl'))$('#surl').value=sr;if(sk&&$('#skey'))$('#skey').value=sk;
+  const sb=$('#selbar');sb.style.display=selMode&&tab==='plano'?'block':'none';
+  sb.firstChild.innerHTML=`<span style="margin-right:auto">${sel.size} selecionada(s) · ${dd(S.tasks.filter(t=>sel.has(t.i)).reduce((a,t)=>a+q(t.w-dsum(t.i)),0))}</span><button data-a="clear">Limpar</button><button class="pri" data-a="conc">Concentrar em um dia</button>`;
+}
+
+function restore(txt){let o=null;try{o=JSON.parse(txt)}catch(e){}if(!valid(o))return toast('Esse conteúdo não é um backup válido do Bosque.');change(()=>S=norm(o),'Backup restaurado. Use Desfazer se foi engano.')}
+function download(name,s){const u=URL.createObjectURL(new Blob([s],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+const lastBk=()=>{try{return localStorage.getItem(LS+'-backup')}catch(e){return null}};
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(typeof plan!=='undefined')render()});
+window.addEventListener('appinstalled',()=>{installEvt=null;render()});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- sincronização com planilha do Google (Apps Script) ---------- */
+const SK='bosque-gs',BK='bosque-gs-base',DK='bosque-descartado';
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const stable=o=>Array.isArray(o)?'['+o.map(stable).join()+']':o&&typeof o==='object'?'{'+Object.keys(o).filter(k=>o[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stable(o[k])).join()+'}':String(JSON.stringify(o));
+const canon=s=>stable({start:s.start,dow:s.dow,over:s.over,tasks:s.tasks,done:s.done.map(stable).sort()});
+const same=(a,b)=>canon(a)===canon(b);
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* mesclagem de três vias: base = última versão sincronizada; L = aparelho; R = planilha.
+   Devolve null quando não é seguro decidir sozinho. */
+function merge(base,L,R){
+  let bad=false;
+  const pick=(b,l,r)=>{const sb=stable(b),sl=stable(l),sr=stable(r);if(sl===sr||sr===sb)return l;if(sl===sb)return r;bad=true;return l};
+  const map=s=>new Map(s.tasks.map(t=>[t.i,t])),mb=map(base),ml=map(L),mr=map(R),res=new Map();
+  for(const id of new Set([...mb.keys(),...ml.keys(),...mr.keys()])){const t=pick(mb.get(id),ml.get(id),mr.get(id));if(t)res.set(id,t)}
+  const common=new Set([...mb.keys()].filter(i=>ml.has(i)&&mr.has(i)));
+  const seq=s=>s.tasks.map(t=>t.i).filter(i=>common.has(i)).join();
+  let first=L,second=R;
+  if(seq(L)===seq(base)){first=R;second=L}else if(seq(R)!==seq(base)&&seq(R)!==seq(L))bad=true;
+  const order=first.tasks.map(t=>t.i).filter(i=>res.has(i)),placed=new Set(order);
+  second.tasks.forEach((t,k)=>{if(!res.has(t.i)||placed.has(t.i))return;let at=0;for(let j=k-1;j>=0;j--){const p=order.indexOf(second.tasks[j].i);if(p>=0){at=p+1;break}}order.splice(at,0,t.i);placed.add(t.i)});
+  const over={};for(const d of new Set([base,L,R].flatMap(s=>Object.keys(s.over)))){const v=pick(base.over[d],L.over[d],R.over[d]);if(v!==undefined)over[d]=v}
+  const count=s=>{const m=new Map();for(const l of s.done){const k=JSON.stringify([l.i,l.d,l.w]);m.set(k,(m.get(k)||0)+1)}return m};
+  const cb=count(base),cl=count(L),cr=count(R),done=[];
+  for(const k of new Set([...cb.keys(),...cl.keys(),...cr.keys()])){
+    const b=cb.get(k)||0,l=cl.get(k)||0,r=cr.get(k)||0;let n;
+    if(l===r||r===b)n=l;else if(l===b)n=r;else if(l>b&&r>b)n=Math.max(l,r);else if(l<b&&r<b)n=Math.min(l,r);else{bad=true;n=l}
+    const[i,d,w]=JSON.parse(k);for(let j=0;j<n;j++)done.push({i,w,d});
+  }
+  const out={v:1,pv:L.pv,ts:Math.max(L.ts||0,R.ts||0),n:Math.max(L.n||1,R.n||1),start:pick(base.start,L.start,R.start),dow:pick(base.dow,L.dow,R.dow),over,tasks:order.map(i=>res.get(i)),done};
+  /* conclusão de meta que deixou de existir, ou acima da duração: conflito */
+  const sum={};for(const l of done)sum[l.i]=(sum[l.i]||0)+l.w;
+  for(const i in sum)if(!res.has(i)||sum[i]>res.get(i).w+EPS)bad=true;
+  return bad?null:clone(out);
+}
+
+let cfg=lsGet(SK),syncState='',conflict=null,running=false,again=false,timer=null,gen=0;
+try{localStorage.removeItem('bosque-sync');localStorage.removeItem('bosque-sync-base')}catch(e){}
+class SyncError extends Error{}
+const ERROS={chave:'Chave recusada pela planilha. Reconecte em Ajustes.',ocupado:'A planilha está ocupada. Nova tentativa em breve.',planilha:'A aba de dados da planilha não pôde ser lida ou gravada. Não a edite manualmente.',dados:'A planilha recusou os dados.',pedido:'A planilha não entendeu o pedido. Confira a versão do script.'};
+async function call(c,body){
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),30000);let r,j;
+  try{
+    /* corpo em texto simples: o Apps Script não responde à verificação prévia (preflight) do navegador */
+    r=await fetch(c.url,{method:'POST',body:JSON.stringify(Object.assign({chave:c.key},body)),redirect:'follow',cache:'no-store',credentials:'omit',signal:ctl.signal});
+    j=await r.json();
+  }catch(e){throw new SyncError('Não foi possível falar com a planilha. Confira a internet, o endereço e se o acesso da implantação é "Qualquer pessoa".')}
+  finally{clearTimeout(to)}
+  if(!j||(!j.ok&&j.erro!=='rev'))throw new SyncError(ERROS[j&&j.erro]||'Resposta inesperada da planilha.');
+  return j;
+}
+async function getFile(c){
+  const j=await call(c,{acao:'ler'});if(!Number.isInteger(j.rev))throw new SyncError('Resposta inesperada da planilha.');
+  if(j.dados===null)return {sha:j.rev,data:null};
+  if(!valid(j.dados))throw new SyncError('Os dados da planilha estão ilegíveis. Nada foi sobrescrito.');
+  return {sha:j.rev,data:norm(j.dados)};
+}
+const getBase=()=>{const b=lsGet(BK);return b&&cfg&&b.url===cfg.url&&valid(b.data)?b.data:null};
+const setBase=d=>localStorage.setItem(BK,JSON.stringify({url:cfg.url,data:d}));
+const concluidas=d=>{const m=new Map(d.tasks.map(t=>[t.i,t]));return d.done.map(l=>{const t=m.get(l.i);if(!t)return null;const x=info(t);return [l.d,x.disc,x.title+(x.foco?': '+x.foco:''),l.w]}).filter(Boolean).sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0)};
+/* grava na planilha; devolve false se outro aparelho gravou antes (o ciclo recomeça) */
+async function putFile(c,g,data,rev){
+  const payload=clone(data);
+  const j=await call(c,{acao:'gravar',rev,dados:payload,concluidas:concluidas(payload)});
+  if(!j.ok)return false;
+  if(g===gen)setBase(payload);return true;
+}
+function adopt(d){if(!same(S,d)){S=clone(d);undo=[];sel.clear();cache();render()}else{S.n=Math.max(S.n,d.n||1);cache()}}
+function status(m){syncState=m;const el=$('#sync');if(el)el.textContent=cfg?m:syncMsg;const e2=$('#syncDet');if(e2)e2.textContent=cfg?m:''}
+async function cycle(){
+  const c=cfg,g=gen;
+  for(let k=0;k<4;k++){
+    const f=await getFile(c);if(g!==gen)return false;
+    const base=getBase();
+    if(!f.data){if(await putFile(c,g,S,f.sha))return true;continue}
+    const R=f.data;
+    if(!base){
+      if(same(S,R)){setBase(R);return true}
+      if(same(S,fresh())){adopt(R);setBase(R);return true}
+      if(same(R,fresh())){if(await putFile(c,g,S,f.sha))return true;continue}
+      conflict={sha:f.sha,R};return false;
+    }
+    if(same(R,base)){if(same(S,base))return true;if(await putFile(c,g,S,f.sha))return true;continue}
+    const m=merge(base,S,R);
+    if(!m){conflict={sha:f.sha,R};return false}
+    adopt(m);
+    if(same(m,R)){setBase(R);return true}
+    if(await putFile(c,g,m,f.sha))return true;
+  }
+  throw new SyncError('Outro aparelho está gravando. Nova tentativa em breve.');
+}
+async function syncNow(){
+  clearTimeout(timer);if(!cfg)return;if(conflict)return status('Conflito: escolha qual versão manter');
+  if(running){again=true;return}
+  if(!navigator.onLine)return status('Sem internet: alterações salvas neste aparelho, aguardando envio');
+  running=true;status('Sincronizando…');const g=gen;
+  try{
+    const run=()=>cycle();
+    const ok=navigator.locks?await navigator.locks.request('bosque-sync',run):await run();
+    if(g===gen){
+      if(ok){status('Sincronizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));if(!same(S,getBase()))again=true}
+      else if(conflict){status('Conflito: escolha qual versão manter');render()}
+    }
+  }catch(e){if(g===gen)status(e instanceof SyncError?e.message:'Não foi possível sincronizar. As alterações estão salvas neste aparelho.')}
+  running=false;if(again){again=false;queueSync(1500)}
+}
+function queueSync(ms){if(!cfg)return;clearTimeout(timer);timer=setTimeout(syncNow,ms)}
+async function connectSheet(url,key){
+  url=url.trim();key=key.trim();
+  if(!/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|(a\/[\w.-]+\/)?macros)\/s\/[\w-]+\/exec$/.test(url)||!key)return toast('Informe o endereço do app da Web (termina em /exec) e a chave.');
+  const c={url,key};status('Conectando…');toast('Conectando…');
+  try{await getFile(c);localStorage.setItem(SK,JSON.stringify(c))}catch(e){return toast(e instanceof SyncError?e.message:'Não foi possível conectar.')}
+  gen++;cfg=c;conflict=null;render();await syncNow();toast(syncState);
+}
+function disconnect(){gen++;clearTimeout(timer);cfg=null;conflict=null;try{localStorage.removeItem(SK);localStorage.removeItem(BK)}catch(e){}render();toast('Sincronização desligada neste aparelho.')}
+const resumo=s=>{const t=s.tasks.reduce((a,x)=>a+x.w,0),f=s.done.reduce((a,x)=>a+x.w,0);return `${fr(f)} de ${dd(t)} concluídos${s.ts?'; última alteração em '+new Date(s.ts).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):''}`};
+function openConflict(){if(!conflict)return;cur=null;
+  dlg.innerHTML=`<h2 style="font-size:20px">Escolha qual versão manter</h2><p>Houve alterações diferentes que não podem ser combinadas com segurança. A versão não escolhida ficará guardada neste aparelho.</p>
+  <div class="grp"><b>Este aparelho</b><p>${esc(resumo(S))}</p><button data-m="keepLocal">Manter a deste aparelho</button></div>
+  <div class="grp"><b>Planilha</b><p>${esc(resumo(conflict.R))}</p><button data-m="keepRemote">Usar a da planilha</button></div>
+  <div class="grp row" style="justify-content:flex-end"><button data-m="close">Decidir depois</button></div>`;dlg.showModal()}
+async function resolve(local){
+  const k=conflict;if(!k)return;
+  try{
+    const f=await getFile(cfg);
+    if(!f.data||f.sha!==k.sha){conflict=f.data?{sha:f.sha,R:f.data}:null;render();if(conflict){toast('A versão da planilha mudou. Confira e escolha de novo.');return openConflict()}return syncNow()}
+    localStorage.setItem(DK,JSON.stringify(local?f.data:S));
+    if(local){if(!await putFile(cfg,gen,S,f.sha))return toast('Outro aparelho gravou agora. Tente novamente.')}else{adopt(f.data);setBase(f.data)}
+    conflict=null;render();syncNow();toast('Conflito resolvido.');
+  }catch(e){toast(e instanceof SyncError?e.message:'Sem conexão. O conflito continua pendente.')}
+}
+function syncPanel(){
+  return `<div class="grp"><span class="lb">Sincronização com planilha do Google</span>${cfg?`<p><b>Planilha conectada.</b><br><span id="syncDet">${esc(syncState)}</span></p><div class="row"><button class="pri" data-a="syncnow">Sincronizar agora</button><button data-a="syncoff">Desconectar este aparelho</button></div>`
+  :`<p><label for="surl">Endereço do app da Web (termina em /exec)</label><br><input id="surl" type="url" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%"></p><p><label for="skey">Chave do Bosque</label><br><input id="skey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%"></p><button class="pri" data-a="syncon">Conectar</button>`}
+  ${lsGet(DK)?'<div class="row" style="margin-top:8px"><button data-a="descartado">Baixar a versão descartada no último conflito</button></div>':''}</div>`}
+window.addEventListener('online',()=>queueSync(500));
+window.addEventListener('offline',()=>status('Sem internet: alterações salvas neste aparelho, aguardando envio'));
+document.addEventListener('visibilitychange',()=>{if(cfg)syncNow()});
+setInterval(()=>{if(cfg&&!document.hidden)syncNow()},60000);
+
+/* ---------- diálogo de edição ---------- */
+const dlg=$('#dlg');let cur=null,confirmKey=null;
+function openEdit(id){cur=id;confirmKey=null;const t=T(id),x=info(t),dn=dsum(id),p=pend(),k=p.findIndex(o=>o.i===id);
+  dlg.innerHTML=`<h2 style="font-size:20px">${esc(x.title)}</h2><div class="meta">${esc(x.disc)}${B[t.b]&&!t.k?` · original: ${dd(x.orig)} · ajustado: ${dd(B[t.b].w)}`:''}${dn>EPS?` · já feito: ${dd(dn)}`:''}</div>
+  ${x.foco?`<div>${esc(x.foco)}</div>`:''}
+  <div class="grp"><label for="en">Nome</label><div class="row"><input id="en" value="${esc(x.title)}" style="flex:1"><button data-m="name">Salvar</button></div></div>
+  <div class="grp"><span class="lb">Duração total</span><div class="row"><button data-m="less" ${t.w-.25<dn+.25-EPS?'disabled':''}>− ¼</button><b>${dd(t.w)}</b><button data-m="plus">+ ¼</button><button data-m="half" ${q(t.w/2)<dn+.25-EPS?'disabled':''}>Metade</button><button data-m="dbl">Dobrar</button></div></div>
+  <div class="grp"><label for="np">Dividir em partes, cada uma em um dia diferente</label><div class="row"><select id="np">${[2,3,4,5,6].map(n=>`<option value="${n}">${n} partes</option>`).join('')}</select><button data-m="split">Dividir</button>${t.k?'<button data-m="rejoin">Reunir as partes</button>':''}</div></div>
+  <div class="grp"><span class="lb">Posição</span><div class="row"><button data-m="now">Estudar primeiro</button><button data-m="up" ${k<=0?'disabled':''}>Antecipar ↑</button><button data-m="down" ${k>=p.length-1?'disabled':''}>Adiar ↓</button><button data-m="next" ${k>=p.length-1?'disabled':''}>Concentrar com a seguinte</button>${t.g?'<button data-m="ungroup">Separar grupo</button>':''}</div>
+  <div class="row" style="margin-top:8px"><input type="date" id="md" min="${today}" aria-label="Data de destino"><button data-m="date">Mover para a data</button></div></div>
+  <div class="grp row" style="justify-content:space-between"><button data-m="del" style="color:var(--warn)">Excluir meta</button><button class="pri" data-m="close">Fechar</button></div>`;
+  if(!dlg.open)dlg.showModal()}
+function openNew(date){cur=null;
+  dlg.innerHTML=`<h2 style="font-size:20px">Nova meta</h2><div class="grp"><label for="nn">Assunto</label><input id="nn" style="width:100%"></div>
+  <div class="grp"><label for="nd">Disciplina</label><select id="nd">${Object.keys(COL).map(d=>`<option>${d}</option>`).join('')}</select></div>
+  <div class="grp"><label for="nw">Duração</label><select id="nw">${[.25,.5,1,1.5,2,3].map(w=>`<option value="${w}" ${w===.5?'selected':''}>${dd(w)}</option>`).join('')}</select></div>
+  <div class="grp row" style="justify-content:flex-end"><button data-m="close">Cancelar</button><button class="pri" data-m="add" data-d="${date}">Adicionar</button></div>`;dlg.showModal()}
+dlg.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m,id=cur,t=id&&T(id);
+  if(m==='close')return dlg.close();
+  if(m==='keepLocal'||m==='keepRemote'){dlg.close();return resolve(m==='keepLocal')}
+  if(m==='add'){const n=$('#nn').value.trim();if(!n)return $('#nn').focus();const d=$('#nd').value,w=+$('#nw').value,date=b.dataset.d;dlg.close();
+    change(()=>{let target=null;const day=schedule(S,today,info).days.find(x=>x.date>=date&&x.items.length);if(day)target=mates(T(day.items[0].id))[0];const i=nid('c');S.tasks.push({i,b:'',w,n,d});moveBefore([i],target)},'Meta adicionada.');return}
+  if(!t)return;
+  const reopen=()=>{if(T(id))openEdit(id)};
+  if(['less','plus','half','dbl'].includes(m)){const w=m==='less'?t.w-.25:m==='plus'?t.w+.25:m==='half'?t.w/2:t.w*2;change(()=>t.w=Math.max(.25,q(w),q(dsum(id)+.25)),'Duração alterada.');return reopen()}
+  if(m==='name'){const n=$('#en').value.trim();if(n)change(()=>t.n=n,'Nome salvo.');return reopen()}
+  if(m==='date'){const v=$('#md').value;if(!v)return $('#md').focus();dlg.close();return moveToDate(id,v)}
+  if(m==='del'){if(confirmKey!=='del'){confirmKey='del';b.textContent='Confirmar exclusão';return}dlg.close();return change(()=>{S.tasks=S.tasks.filter(o=>o.i!==id);S.done=S.done.filter(l=>l.i!==id);ungroupSingles()},'Meta excluída. Use Desfazer para recuperar.')}
+  const np=m==='split'?+$('#np').value:0;dlg.close();
+  if(m==='split')split(id,np,t.w);
+  if(m==='rejoin')rejoin(id);
+  if(m==='now'){const ids=mates(t);change(()=>{const f=pend().find(o=>!ids.includes(o.i));if(f)moveBefore(ids,f.i)},'Meta colocada no início da fila.')}
+  if(m==='up')shift(id,-1);if(m==='down')shift(id,1);
+  if(m==='next'){const p=pend(),ids=mates(t),last=Math.max(...p.map((o,k)=>ids.includes(o.i)?k:-1)),o=p[last+1];if(o){sel=new Set([...ids,...mates(o)]);concentrate()}}
+  if(m==='ungroup')change(()=>{const g=t.g;for(const o of S.tasks)if(o.g===g)delete o.g},'Grupo separado.')});
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||(b.tagName==='INPUT'&&b.type==='date'))return;const a=b.dataset.a,id=b.dataset.id;
+  if(a==='tab'){tab=b.dataset.t;sel.clear();selMode=false;render();scrollTo(0,0)}
+  else if(a==='done')markDone([[id,+b.dataset.w]]);
+  else if(a==='undone')change(()=>S.done.splice(+b.dataset.k,1),'Meta reaberta. Cronograma reajustado.');
+  else if(a==='all')markDone(plan.days[0].items.map(i=>[i.id,i.w]));
+  else if(a==='sel'){sel.has(id)?sel.delete(id):sel.add(id);render()}
+  else if(a==='selmode'){selMode=!selMode;sel.clear();render()}
+  else if(a==='clear'){sel.clear();render()}
+  else if(a==='conc')concentrate();
+  else if(a==='edit')openEdit(id);
+  else if(a==='new')openNew(b.dataset.d);
+  else if(a==='mais'){limit+=14;render()}
+  else if(a==='back'){const p=undo.pop();if(p){S=JSON.parse(p);S.ts=Date.now();cache();render();queueSync(3000);toast('Alteração desfeita.')}}
+  else if(a==='dow')change(()=>S.dow[+b.dataset.i]=S.dow[+b.dataset.i]?0:1);
+  else if(a==='reset'){if(b.dataset.ok)change(()=>{const n=S.n;S=fresh();S.n=n},'Cronograma original restaurado. Use Desfazer se precisar.');else{b.dataset.ok=1;b.textContent=cfg?'Confirmar: apaga em TODOS os aparelhos':'Confirmar: apaga progresso e edições'}}
+  else if(a==='export'){const s=JSON.stringify(S);download('bosque-backup-'+today+'.json',s);
+    try{localStorage.setItem(LS+'-backup',today)}catch(e){}render();$('#bk').value=s}
+  else if(a==='import')restore($('#bk').value)
+  else if(a==='syncon')connectSheet($('#surl').value,$('#skey').value)
+  else if(a==='syncoff')disconnect()
+  else if(a==='syncnow')syncNow()
+  else if(a==='conflito')openConflict()
+  else if(a==='descartado')download('bosque-versao-descartada.json',JSON.stringify(lsGet(DK)))
+  else if(a==='install'&&installEvt){installEvt.prompt();installEvt=null;render()}
+});
+document.addEventListener('change',e=>{const b=e.target,a=b.dataset.a,v=b.value;
+  if(a==='cap')change(()=>{const d=b.dataset.d,def=S.dow[pd(d).getUTCDay()]?1:0;if(+v===def)delete S.over[d];else S.over[d]=+v},'Carga do dia alterada. Cronograma reajustado.');
+  else if(a==='reg'){regDate=v&&v<today?v:null;render()}
+  else if(a==='filtro'){filtro=v;limit=14;render()}
+  else if(a==='goto'&&v){const ds=filtro?plan.days.filter(d=>d.items.some(i=>info(T(i.id)).disc===filtro)):plan.days;const k=ds.findIndex(d=>d.date>=v);if(k<0)return toast('Não há metas a partir dessa data.');limit=k+14;render();const el=document.querySelectorAll('.day')[k];if(el)el.scrollIntoView()}
+  else if(a==='file'&&b.files[0])b.files[0].text().then(restore).catch(()=>toast('Não foi possível ler o arquivo.'))
+  else if(a==='start'&&v)change(()=>S.start=v,'Data de início alterada.')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(nowISO()!==today)regDate=null;render()}});
+setInterval(()=>{if(nowISO()!==today&&!dlg.open){regDate=null;render()}},60000);
+render();syncNow();
+</script></body></html>
